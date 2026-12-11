@@ -19,8 +19,9 @@
 
 const MENU_CATEGORIES = [
   { id: "nuoc-ep", name: "Nước ép" },
+  { id: "nuoc-ep-mix", name: "Nước ép mix" },
   { id: "sinh-to", name: "Sinh tố" },
-  { id: "detox", name: "Detox" },
+  { id: "detox", name: "Detox & đặc biệt" },
   { id: "mon-khac", name: "Món khác" },
 ];
 

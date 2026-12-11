@@ -18,6 +18,7 @@ css/noi-bo.css         Giao diện trang nội bộ
 js/firebase-config.js  ✏️ Dán cấu hình Firebase vào đây
 js/shop-info.js        Thông tin quán MẶC ĐỊNH (dùng khi chưa có dữ liệu trên Firebase)
 js/menu-data.js        Menu MẶC ĐỊNH + danh mục
+js/recipe-data.js      32 công thức mẫu (ly 500ml), dùng ở Quản lý → Công thức
 js/store.js            Đọc/ghi dữ liệu (Firebase hoặc chế độ thử)
 js/common.js, cart.js, home.js, menu.js       Trang khách
 js/noi-bo.js, nhan-vien.js, admin.js, nhan-su.js   Trang nội bộ

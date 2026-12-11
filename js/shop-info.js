@@ -6,7 +6,7 @@
    ========================================================= */
 const SHOP_INFO = {
   // Tên quán (hiện ở logo, tiêu đề trang, chân trang)
-  name: "Xanh Mát",
+  name: "Nước Ép 001",
   // Dòng chữ nhỏ dưới tên quán
   tagline: "Nước ép & Sinh tố tươi",
 
@@ -35,5 +35,5 @@ const SHOP_INFO = {
 
   // Đoạn giới thiệu ngắn về quán và nguyên liệu
   about:
-    "Xanh Mát chọn trái cây tươi từ chợ đầu mối mỗi sáng. Mỗi ly đều được ép hoặc xay ngay khi bạn gọi, ít đường, không chất bảo quản. Bạn có thể dặn thêm ít đá, ít ngọt hoặc không đường.",
+    "Nước Ép 001 chọn trái cây tươi từ chợ đầu mối mỗi sáng. Mỗi ly đều được ép hoặc xay ngay khi bạn gọi, ít đường, không chất bảo quản. Bạn có thể dặn thêm ít đá, ít ngọt hoặc không đường.",
 };

@@ -409,7 +409,89 @@
         })
           .join("")
       : '<li class="state">Chưa có món nào. Hãy thêm món ở tab “Menu & ảnh”.</li>';
+    renderPresetHint();
   }
+
+  /* ---------- Công thức mẫu (js/recipe-data.js) ---------- */
+  const normName = (s) =>
+    String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
+
+  // Tìm món trong menu ứng với công thức mẫu: khớp id trước, rồi khớp tên
+  function presetItem(p) {
+    const names = [p.name].concat(p.aliases || []).map(normName);
+    return MENU_ITEMS.find((it) => it.id === p.id) || MENU_ITEMS.find((it) => names.includes(normName(it.name)));
+  }
+
+  // Những việc cần làm: món phải tạo mới, món cần thêm công thức (chỉ món CHƯA có công thức)
+  function presetPlan() {
+    const newItems = [];
+    const fills = [];
+    RECIPE_PRESETS.forEach((p) => {
+      const it = presetItem(p);
+      if (!it) newItems.push(p);
+      const id = it ? it.id : p.id;
+      if (!recipes[id]) fills.push({ id: id, preset: p });
+    });
+    return { newItems: newItems, fills: fills };
+  }
+
+  function renderPresetHint() {
+    const btn = document.getElementById("btn-recipe-presets");
+    const hint = document.getElementById("recipe-presets-hint");
+    const plan = presetPlan();
+    btn.hidden = !plan.fills.length;
+    hint.textContent = plan.fills.length
+      ? `Có ${RECIPE_PRESETS.length} công thức mẫu (ly 500ml): sẽ thêm công thức cho ${plan.fills.length} món` +
+        (plan.newItems.length ? `, trong đó tạo mới ${plan.newItems.length} món chưa có trong menu (giá mẫu, nhớ sửa giá ở tab Menu & ảnh).` : ".") +
+        " Công thức đã có sẽ được giữ nguyên."
+      : "";
+  }
+
+  document.getElementById("btn-recipe-presets").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    confirmClick(btn, "Bấm lần nữa để thêm", async () => {
+      btn.disabled = true;
+      btn.textContent = "Đang thêm…";
+      try {
+        // Firebase chưa có menu thì chép menu mẫu lên trước, tránh mất các món mẫu
+        if (!Store.isDemo && usingDefaults) {
+          await Store.seedDefaults();
+          await reloadData();
+        }
+        const plan = presetPlan();
+        let order = MENU_ITEMS.reduce((m, it) => Math.max(m, it.order ?? 0), 0);
+        for (const p of plan.newItems) {
+          await Store.saveItem({
+            id: p.id,
+            name: p.name,
+            category: p.category,
+            price: p.price,
+            description: p.ingredients.map((x) => x[0]).filter((n) => !/^(syrup|nước lọc)$/i.test(n)).join(", "),
+            ingredients: p.ingredients.map((x) => x[0]),
+            image: "",
+            color: p.color,
+            emoji: p.emoji,
+            bestSeller: false,
+            available: true,
+            order: ++order,
+          });
+        }
+        for (const f of plan.fills) {
+          await Store.saveRecipe(f.id, {
+            ingredients: f.preset.ingredients.map((x) => ({ name: x[0], amount: x[1] })),
+            steps: f.preset.steps,
+          });
+        }
+        await reloadData();
+        showToast(`✅ Đã thêm ${plan.fills.length} công thức` + (plan.newItems.length ? `, ${plan.newItems.length} món mới` : ""));
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+      btn.disabled = false;
+      btn.textContent = "📥 Thêm công thức mẫu";
+      renderRecipes();
+    });
+  });
 
   // Một dòng nhập nguyên liệu (tên + lượng + nút bỏ)
   function ingRow(ing) {
