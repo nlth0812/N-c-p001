@@ -62,17 +62,27 @@ jobs:
             echo "Chưa có secret FIREBASE_SERVICE_ACCOUNT → bỏ qua, nhớ dán rules bằng tay."
             echo "run=false" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
-               ! git diff --quiet HEAD~1 HEAD -- firestore.rules 2>/dev/null; then
+               ! git diff --quiet HEAD~1 HEAD -- firestore.rules .github/scripts/deploy-rules.mjs 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "firestore.rules không đổi → bỏ qua."
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.run == 'true'
+        with:
+          node-version: 22
+
       - name: Đẩy firestore.rules lên Firebase
         if: steps.check.outputs.run == 'true'
         run: |
-          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx --yes firebase-tools@13 deploy --only firestore:rules --non-interactive
-          rm -f "$RUNNER_TEMP/sa.json"
+          cd .github/scripts
+          npm install --no-save --silent google-auth-library@9
+          node deploy-rules.mjs "$GITHUB_WORKSPACE/firestore.rules"
+
+      - name: Xóa file khóa tạm
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
