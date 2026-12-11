@@ -69,6 +69,15 @@
     <a href="#order-panel" class="btn btn-small">Xem đơn ↓</a>
   </div>
 
+  <!-- Xem công thức món (chỉ chủ quán) -->
+  <dialog id="view-recipe" aria-labelledby="view-recipe-title">
+    <div class="dialog-head">
+      <h2 id="view-recipe-title">Công thức</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+    </div>
+    <div class="dialog-body" id="view-recipe-body"></div>
+  </dialog>
+
   <script src="js/firebase-config.js"></script>
   <script src="js/shop-info.js"></script>
   <script src="js/menu-data.js"></script>

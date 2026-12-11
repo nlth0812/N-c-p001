@@ -168,10 +168,61 @@ const Store = (function () {
   async function deleteItem(id) {
     await ready();
     if (DEMO) {
+      demo.set(
+        "recipes",
+        Object.fromEntries(Object.entries(demo.get("recipes", {})).filter(([key]) => key !== id))
+      );
       return demo.set("menu", demo.get("menu", DEFAULT_ITEMS.slice()).filter((it) => it.id !== id));
     }
     try {
-      await fb.db.collection("menu").doc(id).delete();
+      // Xóa luôn công thức của món (nếu có)
+      const batch = fb.db.batch();
+      batch.delete(fb.db.collection("menu").doc(id));
+      batch.delete(fb.db.collection("recipes").doc(id));
+      await batch.commit();
+    } catch (err) {
+      throw friendlyError(err);
+    }
+  }
+
+  /* =========================================================
+     CÔNG THỨC PHA CHẾ — collection "recipes", mỗi món 1 dòng
+     id = id của món: { ingredients: [{name, amount}], steps }
+     Chỉ chủ quán được xem/sửa (xem firestore.rules).
+     ========================================================= */
+  function recipeEmpty(recipe) {
+    return (
+      !(recipe.steps && recipe.steps.trim()) &&
+      !(recipe.ingredients || []).some((x) => x.name && x.name.trim())
+    );
+  }
+
+  // Trả về map: id món -> công thức
+  async function getRecipes() {
+    await ready();
+    if (DEMO) return demo.get("recipes", {});
+    try {
+      const snap = await fb.db.collection("recipes").get();
+      const map = {};
+      snap.docs.forEach((d) => (map[d.id] = d.data()));
+      return map;
+    } catch (err) {
+      throw friendlyError(err);
+    }
+  }
+
+  // Công thức trống (không nguyên liệu, không cách làm) thì xóa hẳn dòng
+  async function saveRecipe(itemId, recipe) {
+    await ready();
+    if (DEMO) {
+      const map = demo.get("recipes", {});
+      if (recipeEmpty(recipe)) delete map[itemId];
+      else map[itemId] = recipe;
+      return demo.set("recipes", map);
+    }
+    try {
+      if (recipeEmpty(recipe)) await fb.db.collection("recipes").doc(itemId).delete();
+      else await fb.db.collection("recipes").doc(itemId).set(recipe);
     } catch (err) {
       throw friendlyError(err);
     }
@@ -694,6 +745,8 @@ const Store = (function () {
     saveItem: saveItem,
     deleteItem: deleteItem,
     seedDefaults: seedDefaults,
+    getRecipes: getRecipes,
+    saveRecipe: saveRecipe,
     login: login,
     logout: logout,
     getProfile: getProfile,

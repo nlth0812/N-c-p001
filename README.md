@@ -46,14 +46,26 @@ Chế độ này chỉ để tập dùng. **Đừng dùng để bán thật**, v
      - `active` (boolean) = `true`
      - `name` (string) = `Chủ quán`
      - `email` (string) = email của bạn
-7. Đưa web lên Netlify (xem mục dưới), mở `.../dang-nhap.html` rồi đăng nhập.
+7. Đưa web lên mạng (xem mục dưới), mở `.../dang-nhap.html` rồi đăng nhập.
 8. Vào **Quản lý → Menu & ảnh** → bấm **“Đưa dữ liệu mẫu lên Firebase”**, sau đó sửa từng món, giá, ảnh và thông tin quán cho đúng.
 9. Vào tab **Nhân viên** để tạo tài khoản cho từng nhân viên.
 
-## Đưa lên mạng (Netlify)
-Vào https://app.netlify.com/drop → kéo thả **cả thư mục** `quan-nuoc-ep` vào.
-Lần sau muốn cập nhật code: vào site trên Netlify → **Deploys** → kéo thả thư mục mới.
-(Sửa menu, giá, ảnh, giờ mở cửa thì **không cần** tải lại, chỉ cần sửa trong trang Quản lý.)
+## Đưa lên mạng (tự động bằng GitHub Pages)
+File `.github/workflows/deploy.yml` tự đăng web mỗi khi push lên nhánh `main`.
+Làm 1 lần:
+1. Repo GitHub → **Settings → Pages → Source: GitHub Actions**.
+2. Firebase Console → **Authentication → Settings → Authorized domains → Add domain** → `<tên-github>.github.io`
+   (thiếu bước này thì trang đăng nhập báo lỗi).
+3. Xem tiến trình ở tab **Actions**; link web hiện trong job `web` (dạng `https://<tên-github>.github.io/<tên-repo>/`).
+
+Từ đó chỉ cần `git push` là web tự cập nhật sau ~1 phút.
+(Sửa menu, giá, ảnh, giờ mở cửa thì **không cần** push, chỉ cần sửa trong trang Quản lý.)
+
+### (Tùy chọn) Tự đẩy `firestore.rules` lên Firebase
+1. Firebase Console → ⚙️ Project settings → **Service accounts → Generate new private key** → tải file JSON.
+2. Repo GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+   tên `FIREBASE_SERVICE_ACCOUNT`, giá trị = toàn bộ nội dung file JSON. Xong thì xóa file JSON khỏi máy.
+3. Từ đó mỗi lần `firestore.rules` thay đổi, workflow tự Publish rules. Chưa thêm secret thì vẫn dán tay như mục dưới.
 
 ## Chấm công & tính lương
 - Nhân viên bấm **Bắt đầu ca** khi tới quán, **Kết thúc ca** khi về (ở trang Bán hàng).

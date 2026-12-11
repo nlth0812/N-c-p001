@@ -13,6 +13,47 @@
   if (!(await loadShopData(tilesEl))) return;
   renderTopbar(me, "pos");
 
+  // Công thức pha chế: chỉ chủ quán tải và thấy (nhân viên không có quyền đọc)
+  const isAdmin = me.role === "admin";
+  let recipes = {};
+  if (isAdmin) {
+    try {
+      recipes = await Store.getRecipes();
+    } catch (err) {
+      recipes = {}; // không tải được (VD: chưa cập nhật Rules) thì ẩn nút công thức
+    }
+  }
+
+  const hasRecipe = (id) => {
+    const r = recipes[id];
+    return !!r && (!!(r.steps && r.steps.trim()) || (r.ingredients || []).some((x) => x.name && x.name.trim()));
+  };
+
+  /* ---------- Xem công thức (chỉ chủ quán) ---------- */
+  const recipeDialog = document.getElementById("view-recipe");
+  recipeDialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => recipeDialog.close()));
+
+  function showRecipe(id) {
+    const it = MENU_ITEMS.find((x) => x.id === id);
+    const r = recipes[id];
+    if (!it || !r) return;
+    const ings = (r.ingredients || []).filter((x) => x.name && x.name.trim());
+    const steps = (r.steps || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    document.getElementById("view-recipe-title").textContent = "Công thức: " + it.name;
+    document.getElementById("view-recipe-body").innerHTML =
+      (ings.length
+        ? `<p style="margin:0 0 6px;font-weight:600">Nguyên liệu</p><ul class="recipe-ings">${ings
+            .map((x) => `<li><span>${escapeHtml(x.name)}</span><strong>${escapeHtml(x.amount || "")}</strong></li>`)
+            .join("")}</ul>`
+        : "") +
+      (steps.length
+        ? `<p style="margin:16px 0 6px;font-weight:600">Cách làm</p><ol class="recipe-steps">${steps
+            .map((x) => `<li>${escapeHtml(x)}</li>`)
+            .join("")}</ol>`
+        : "");
+    recipeDialog.showModal();
+  }
+
   let activeCat = "all";
   let order = []; // [{ id, qty }]
 
@@ -42,14 +83,20 @@
       .map((it) => {
         const qty = qtyOf(it.id);
         const soldOut = it.available === false;
+        // Nút 📖 nằm cạnh (không lồng trong) nút chọn món, chỉ hiện khi món có công thức
+        const recipeBtn = hasRecipe(it.id)
+          ? `<button type="button" class="tile-recipe" data-recipe="${escapeHtml(it.id)}" aria-label="Xem công thức ${escapeHtml(it.name)}">📖</button>`
+          : "";
         return `
+        <div class="tile-wrap">
         <button type="button" class="tile${qty ? " in-order" : ""}" data-pick="${escapeHtml(it.id)}" ${soldOut ? "disabled" : ""}
           aria-label="${escapeHtml(it.name)}, ${formatPrice(it.price)}${soldOut ? ", tạm hết" : ""}">
           <span class="tile-img">${itemImage(it)}</span>
           <span class="tile-name">${escapeHtml(it.name)}</span>
           <span class="tile-price">${soldOut ? "Tạm hết" : formatPrice(it.price)}</span>
           ${qty ? `<span class="tile-qty">${qty}</span>` : ""}
-        </button>`;
+        </button>${recipeBtn}
+        </div>`;
       })
       .join("");
   }
@@ -137,6 +184,8 @@
   });
   searchEl.addEventListener("input", renderTiles);
   tilesEl.addEventListener("click", (e) => {
+    const rb = e.target.closest("[data-recipe]");
+    if (rb) return showRecipe(rb.dataset.recipe);
     const b = e.target.closest("[data-pick]");
     if (b && !b.disabled) changeQty(b.dataset.pick, 1);
   });
@@ -177,6 +226,32 @@
     saveBtn.textContent = "Lưu đơn";
   });
 
+
+  /* ---------- Xem công thức (chỉ chủ quán) ---------- */
+  const recipeDlg = document.getElementById("view-recipe");
+  recipeDlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => recipeDlg.close()));
+
+  function openRecipeView(id) {
+    const it = findItem(id);
+    if (!it) return;
+    document.getElementById("view-recipe-title").textContent = "Công thức: " + it.name;
+    const r = recipes[id];
+    const ings = r && r.ingredients ? r.ingredients.filter((x) => x && x.name) : [];
+    const steps = r && r.steps ? r.steps.split("\n").map((s) => s.trim()).filter(Boolean) : [];
+    document.getElementById("view-recipe-body").innerHTML =
+      ings.length || steps.length
+        ? `${ings.length
+            ? `<h3 class="recipe-h">Nguyên liệu</h3><ul class="recipe-ings">${ings
+                .map((x) => `<li><strong>${escapeHtml(x.name)}</strong>${x.amount ? ` — ${escapeHtml(x.amount)}` : ""}</li>`)
+                .join("")}</ul>`
+            : ""}${steps.length
+            ? `<h3 class="recipe-h">Cách làm</h3><ol class="recipe-steps">${steps
+                .map((s) => `<li>${escapeHtml(s)}</li>`)
+                .join("")}</ol>`
+            : ""}`
+        : '<p class="muted" style="margin:0">Món này chưa có công thức. Thêm ở trang Quản lý → tab Công thức.</p>';
+    recipeDlg.showModal();
+  }
 
   /* ---------- Chấm công ---------- */
   let openShift = null;

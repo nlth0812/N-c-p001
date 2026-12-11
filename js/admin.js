@@ -24,6 +24,7 @@
     document.querySelectorAll(".tab-panel").forEach((p) => (p.hidden = p.id !== "tab-" + name));
     if (name === "revenue") renderRevenue();
     if (name === "menu") renderItems();
+    if (name === "recipes") renderRecipes();
     if (name === "shop") fillShopForm();
     if (name === "staff") renderStaff();
     if (name === "hr") HR.render();
@@ -367,6 +368,117 @@
         toggle.disabled = false;
       }
     }
+  });
+
+  /* ================= Công thức ================= */
+  const recipeDialog = document.getElementById("recipe-dialog");
+  const recipeForm = document.getElementById("recipe-form");
+  const ingsEl = document.getElementById("recipe-ings");
+  let recipes = {}; // id món -> công thức
+  let recipeItem = null; // món đang sửa công thức
+
+  async function renderRecipes() {
+    const listEl = document.getElementById("recipe-list");
+    listEl.innerHTML = '<li class="state">Đang tải…</li>';
+    try {
+      recipes = await Store.getRecipes();
+    } catch (err) {
+      listEl.innerHTML = `<li class="state state-error">${escapeHtml(err.message)}</li>`;
+      return;
+    }
+    listEl.innerHTML = MENU_ITEMS.length
+      ? MENU_ITEMS.map((it) => {
+          const r = recipes[it.id];
+          const nIng = r && r.ingredients ? r.ingredients.filter((x) => x.name).length : 0;
+          const hasSteps = !!(r && r.steps && r.steps.trim());
+          const status =
+            !nIng && !hasSteps
+              ? '<span class="recipe-none">Chưa có công thức</span>'
+              : `${nIng} nguyên liệu${hasSteps ? " · có cách làm" : ""}`;
+          return `
+      <li class="admin-item">
+        <div class="thumb">${itemImage(it)}</div>
+        <div>
+          <div class="name">${escapeHtml(it.name)}</div>
+          <div class="meta">${status}</div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-small" data-recipe-edit="${escapeHtml(it.id)}">${r ? "Sửa" : "+ Thêm"}</button>
+        </div>
+      </li>`;
+        })
+          .join("")
+      : '<li class="state">Chưa có món nào. Hãy thêm món ở tab “Menu & ảnh”.</li>';
+  }
+
+  // Một dòng nhập nguyên liệu (tên + lượng + nút bỏ)
+  function ingRow(ing) {
+    const row = document.createElement("div");
+    row.className = "ing-row";
+    row.innerHTML = `
+      <input name="ingName" maxlength="60" placeholder="VD: Cam sành" aria-label="Tên nguyên liệu">
+      <input name="ingAmount" maxlength="40" placeholder="Lượng, VD: 2 quả" aria-label="Số lượng">
+      <button type="button" class="icon-btn" data-remove-ing aria-label="Bỏ nguyên liệu này">×</button>`;
+    row.querySelector("[name=ingName]").value = ing && ing.name ? ing.name : "";
+    row.querySelector("[name=ingAmount]").value = ing && ing.amount ? ing.amount : "";
+    return row;
+  }
+
+  document.getElementById("recipe-add-ing").addEventListener("click", () => {
+    ingsEl.appendChild(ingRow(null));
+    ingsEl.lastElementChild.querySelector("[name=ingName]").focus();
+  });
+
+  ingsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove-ing]");
+    if (!btn) return;
+    if (ingsEl.children.length > 1) btn.closest(".ing-row").remove();
+    else btn.closest(".ing-row").querySelectorAll("input").forEach((i) => (i.value = "")); // giữ lại 1 dòng trắng
+  });
+
+  function openRecipe(item) {
+    recipeItem = item;
+    document.getElementById("recipe-dialog-title").textContent = "Công thức: " + item.name;
+    document.getElementById("recipe-error").textContent = "";
+    const r = recipes[item.id] || {};
+    ingsEl.innerHTML = "";
+    const ings = (r.ingredients || []).filter((x) => x && x.name);
+    (ings.length ? ings : [null]).forEach((ing) => ingsEl.appendChild(ingRow(ing)));
+    recipeForm.steps.value = r.steps || "";
+    recipeDialog.showModal();
+  }
+
+  recipeDialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => recipeDialog.close()));
+
+  recipeForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("recipe-error");
+    const ingredients = Array.from(ingsEl.querySelectorAll(".ing-row"))
+      .map((row) => ({
+        name: row.querySelector("[name=ingName]").value.trim(),
+        amount: row.querySelector("[name=ingAmount]").value.trim(),
+      }))
+      .filter((x) => x.name);
+    const steps = recipeForm.steps.value.trim();
+    const empty = !ingredients.length && !steps; // trống = xóa công thức
+    const btn = document.getElementById("recipe-save");
+    btn.disabled = true;
+    btn.textContent = "Đang lưu…";
+    try {
+      await Store.saveRecipe(recipeItem.id, { ingredients: ingredients, steps: steps });
+      recipeDialog.close();
+      renderRecipes();
+      showToast(empty ? "Công thức trống nên đã xóa" : "✅ Đã lưu công thức " + recipeItem.name);
+    } catch (err) {
+      errorEl.textContent = err.message;
+    }
+    btn.disabled = false;
+    btn.textContent = "Lưu công thức";
+  });
+
+  document.getElementById("recipe-list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-recipe-edit]");
+    if (b) openRecipe(MENU_ITEMS.find((it) => it.id === b.dataset.recipeEdit));
   });
 
   /* ================= Thông tin quán ================= */

@@ -17,6 +17,7 @@
     <nav class="tabs" role="tablist" aria-label="Mục quản lý">
       <button type="button" role="tab" aria-selected="true" aria-controls="tab-revenue" data-tab="revenue">📊 Doanh thu</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-menu" data-tab="menu">🥤 Menu & ảnh</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-recipes" data-tab="recipes">📖 Công thức</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-shop" data-tab="shop">🏠 Thông tin quán</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-hr" data-tab="hr">💰 Nhân sự & lương</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-staff" data-tab="staff">👥 Nhân viên</button>
@@ -70,6 +71,19 @@
       <div id="seed-box"></div>
       <div class="panel">
         <ul class="admin-items" id="admin-items"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Công thức ===== -->
+    <section id="tab-recipes" class="tab-panel" role="tabpanel" hidden>
+      <div class="toolbar">
+        <h1 style="margin:0;font-size:1.4rem">Công thức pha chế</h1>
+      </div>
+      <p class="muted" style="margin:0 0 12px;font-size:.88rem">
+        Công thức <strong>chỉ chủ quán thấy</strong>. Trên trang Bán hàng, bấm biểu tượng 📖 ở góc trên trái món để xem.
+      </p>
+      <div class="panel">
+        <ul class="admin-items" id="recipe-list"></ul>
       </div>
     </section>
 
@@ -184,6 +198,30 @@
       <div class="dialog-foot">
         <button type="button" class="btn btn-ghost" data-close>Hủy</button>
         <button type="submit" class="btn" id="item-save">Lưu món</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hộp sửa công thức -->
+  <dialog id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+    <form id="recipe-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="recipe-dialog-title">Công thức</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <div class="dialog-body">
+        <p style="margin:0 0 8px;font-weight:600">Nguyên liệu</p>
+        <div id="recipe-ings"></div>
+        <button type="button" class="btn btn-ghost btn-small" id="recipe-add-ing" style="margin-top:4px">+ Thêm nguyên liệu</button>
+        <label class="field" style="margin-top:16px"><span>Cách làm</span>
+          <textarea name="steps" rows="7" maxlength="3000" placeholder="Mỗi dòng một bước. VD:&#10;Rửa sạch cam, cắt đôi&#10;Vắt lấy nước, lọc bỏ hạt&#10;Cho đá vào ly rồi rót nước cam"></textarea>
+          <span class="hint">Mỗi dòng một bước. Để trống cả nguyên liệu lẫn cách làm rồi bấm Lưu = xóa công thức.</span>
+        </label>
+        <p class="form-error" id="recipe-error" role="alert"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn" id="recipe-save">Lưu công thức</button>
       </div>
     </form>
   </dialog>

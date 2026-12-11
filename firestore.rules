@@ -25,6 +25,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Công thức pha chế: chỉ chủ quán xem và sửa (nhân viên không thấy)
+    match /recipes/{itemId} {
+      allow read, write: if isAdmin();
+    }
+
     // Tài khoản: mỗi người đọc được của mình, chủ quán quản lý tất cả
     match /users/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
