@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu – Xanh Mát</title>
+  <meta name="description" content="Menu nước ép, sinh tố, detox và các món khác kèm giá. Đặt món qua Zalo hoặc gọi điện.">
+  <meta name="theme-color" content="#3E8E41">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#noi-dung">Bỏ qua đến nội dung</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="noi-dung" class="section">
+    <div class="container">
+      <h1 class="page-title">Menu</h1>
+
+      <div class="menu-tools">
+        <label class="search">
+          <span class="visually-hidden">Tìm món</span>
+          <span aria-hidden="true">🔍</span>
+          <input id="menu-search" type="search" placeholder="Tìm món, ví dụ: cam, bơ, detox…" autocomplete="off">
+        </label>
+        <div id="menu-filters" class="chips" role="group" aria-label="Lọc theo danh mục"></div>
+        <p id="menu-result" class="muted" aria-live="polite"></p>
+      </div>
+
+      <div id="menu-list">
+        <p class="state">Đang tải menu…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/shop-info.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/menu.js"></script>
+</body>
+</html>

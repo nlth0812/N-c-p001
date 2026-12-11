@@ -1,0 +1,70 @@
+rules_version = '2';
+// Quy tắc bảo mật Firestore cho web quán nước ép.
+// Dán toàn bộ file này vào: Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    // Nhân viên hoặc chủ quán đang hoạt động
+    function isStaff() { return signedIn() && me().active == true; }
+    function isAdmin() { return isStaff() && me().role == 'admin'; }
+
+    // Thông tin quán & menu: ai cũng xem được, chỉ chủ quán được sửa
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /menu/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Tài khoản: mỗi người đọc được của mình, chủ quán quản lý tất cả
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Đơn hàng: nhân viên tạo đơn và xem đơn của mình; chủ quán xem tất cả và hủy đơn
+    match /orders/{orderId} {
+      allow create: if isStaff()
+        && request.resource.data.staffUid == request.auth.uid
+        && request.resource.data.total is number
+        && request.resource.data.status == 'done';
+      allow read: if isAdmin() || (isStaff() && resource.data.staffUid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // Ca làm (chấm công):
+    //  - Nhân viên tự vào ca / ra ca, giờ phải khớp giờ máy chủ (lệch tối đa 5 phút) để không sửa giờ được
+    //  - Nhân viên chỉ xem ca của mình; chủ quán xem, thêm, sửa, xóa mọi ca
+    match /shifts/{shiftId} {
+      allow read: if isAdmin() || (isStaff() && resource.data.staffUid == request.auth.uid);
+      allow create: if isAdmin() || (isStaff()
+        && request.resource.data.staffUid == request.auth.uid
+        && request.resource.data.end == null
+        && request.resource.data.start is number
+        && math.abs(request.resource.data.start - request.time.toMillis()) < 300000);
+      allow update: if isAdmin() || (isStaff()
+        && resource.data.staffUid == request.auth.uid
+        && resource.data.end == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['end'])
+        && request.resource.data.end is number
+        && math.abs(request.resource.data.end - request.time.toMillis()) < 300000);
+      allow delete: if isAdmin();
+    }
+
+    // Bảng lương: chỉ chủ quán
+    match /payroll/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

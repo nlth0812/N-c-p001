@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xanh Mát – Nước ép & Sinh tố tươi</title>
+  <!-- SEO: sửa mô tả này cho đúng với quán -->
+  <meta name="description" content="Quán nước ép và sinh tố tươi. Xem menu, giá và đặt món qua Zalo hoặc gọi điện.">
+  <meta property="og:title" content="Xanh Mát – Nước ép & Sinh tố tươi">
+  <meta property="og:description" content="Trái cây tươi mỗi sáng, ép ngay khi bạn gọi.">
+  <meta name="theme-color" content="#3E8E41">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#noi-dung">Bỏ qua đến nội dung</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="noi-dung">
+    <!-- Banner -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Tươi mỗi ngày · Ít đường</p>
+          <h1 id="hero-title">Xanh Mát</h1>
+          <p id="hero-slogan" class="hero-slogan">Trái cây tươi mỗi sáng, ép ngay khi bạn gọi.</p>
+          <div class="hero-actions">
+            <a href="menu.html" class="btn">Xem menu</a>
+            <a href="#lien-he" class="btn btn-ghost">Liên hệ quán</a>
+          </div>
+        </div>
+        <!-- Ảnh banner: thay khối này bằng <img src="images/banner.jpg" alt="..."> khi có ảnh thật -->
+        <div class="hero-art" aria-hidden="true">
+          <span class="fruit f1">🍊</span><span class="fruit f2">🍉</span>
+          <span class="fruit f3">🥭</span><span class="fruit f4">🍍</span>
+          <svg viewBox="0 0 200 240" class="hero-glass">
+            <rect x="118" y="10" width="8" height="80" rx="4" transform="rotate(16 122 50)" fill="#3E8E41"/>
+            <path d="M40 60 h120 l-14 160 a12 12 0 0 1 -12 10 h-68 a12 12 0 0 1 -12 -10z" fill="#fff" opacity=".8"/>
+            <path d="M46 92 h108 l-11 124 a10 10 0 0 1 -10 9 h-66 a10 10 0 0 1 -10 -9z" fill="#F7A440"/>
+            <ellipse cx="100" cy="92" rx="54" ry="6" fill="#FFD08A"/>
+            <circle cx="150" cy="70" r="22" fill="#F7A440" stroke="#fff" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Món bán chạy -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Món bán chạy</h2>
+          <a href="menu.html" class="link-more">Xem tất cả →</a>
+        </div>
+        <div id="best-sellers" class="grid">
+          <p class="state">Đang tải món…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giới thiệu -->
+    <section class="section section-soft">
+      <div class="container about">
+        <div>
+          <h2>Về quán</h2>
+          <p id="about-text"></p>
+        </div>
+        <ul class="features">
+          <li><span aria-hidden="true">🍋</span> Trái cây tươi mỗi sáng</li>
+          <li><span aria-hidden="true">🧊</span> Ép ngay khi gọi</li>
+          <li><span aria-hidden="true">🌿</span> Ít đường, không bảo quản</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Liên hệ -->
+    <section class="section" id="lien-he">
+      <div class="container">
+        <h2>Thông tin quán</h2>
+        <div class="contact">
+          <div class="contact-card">
+            <h3>Địa chỉ</h3>
+            <p id="info-address"></p>
+            <a id="info-map" href="#" target="_blank" rel="noopener" class="link-more">Mở bản đồ →</a>
+          </div>
+          <div class="contact-card">
+            <h3>Giờ mở cửa</h3>
+            <ul id="info-hours" class="hours"></ul>
+          </div>
+          <div class="contact-card">
+            <h3>Đặt món</h3>
+            <p>Điện thoại: <a id="info-phone" href="#"></a></p>
+            <div class="contact-actions">
+              <a id="btn-call" href="#" class="btn">📞 Gọi quán</a>
+              <a id="btn-zalo" href="#" target="_blank" rel="noopener" class="btn btn-zalo">Nhắn Zalo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- Thứ tự nạp: dữ liệu trước, xử lý sau -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/shop-info.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

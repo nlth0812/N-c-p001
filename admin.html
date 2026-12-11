@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản lý quán</title>
+  <meta name="theme-color" content="#2C6B2F">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/noi-bo.css">
+</head>
+<body class="internal">
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container" style="padding-bottom:40px">
+    <nav class="tabs" role="tablist" aria-label="Mục quản lý">
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-revenue" data-tab="revenue">📊 Doanh thu</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-menu" data-tab="menu">🥤 Menu & ảnh</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-shop" data-tab="shop">🏠 Thông tin quán</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-hr" data-tab="hr">💰 Nhân sự & lương</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-staff" data-tab="staff">👥 Nhân viên</button>
+    </nav>
+
+    <!-- ===== Doanh thu ===== -->
+    <section id="tab-revenue" class="tab-panel stack-gap" role="tabpanel">
+      <div class="toolbar">
+        <h1 style="margin:0;font-size:1.4rem">Doanh thu</h1>
+        <label class="field">
+          <span class="visually-hidden">Chọn ngày</span>
+          <input type="date" id="rev-date">
+        </label>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Doanh thu</span><strong id="stat-revenue">–</strong></div>
+        <div class="stat"><span>Số đơn</span><strong id="stat-orders">–</strong></div>
+        <div class="stat"><span>Số ly bán</span><strong id="stat-cups">–</strong></div>
+      </div>
+      <div class="panel">
+        <h2>Số lượng từng món</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Món</th><th class="num">Số ly</th><th class="num">Thành tiền</th></tr></thead>
+            <tbody id="rev-items"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>7 ngày gần nhất</h2>
+        <ul class="bars" id="rev-week"></ul>
+      </div>
+      <div class="panel">
+        <h2>Danh sách đơn</h2>
+        <p class="muted" style="margin-top:0;font-size:.88rem">Đơn nhập nhầm: bấm “Hủy” — đơn hủy không tính vào doanh thu.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Giờ</th><th>Món</th><th>Nhân viên</th><th class="num">Tiền</th><th></th></tr></thead>
+            <tbody id="rev-orders"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Menu ===== -->
+    <section id="tab-menu" class="tab-panel" role="tabpanel" hidden>
+      <div class="toolbar">
+        <h1 style="margin:0;font-size:1.4rem">Menu & ảnh món</h1>
+        <button type="button" class="btn" id="btn-add-item">+ Thêm món</button>
+      </div>
+      <div id="seed-box"></div>
+      <div class="panel">
+        <ul class="admin-items" id="admin-items"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Thông tin quán ===== -->
+    <section id="tab-shop" class="tab-panel" role="tabpanel" hidden>
+      <h1 style="font-size:1.4rem">Thông tin quán</h1>
+      <form class="panel" id="shop-form" novalidate>
+        <div class="form-row">
+          <label class="field"><span>Tên quán *</span><input name="name" required maxlength="60"></label>
+          <label class="field"><span>Dòng chữ dưới tên</span><input name="tagline" maxlength="80"></label>
+        </div>
+        <label class="field"><span>Câu giới thiệu trên banner</span><input name="slogan" maxlength="140"></label>
+        <div class="form-row">
+          <label class="field"><span>Số điện thoại (viết liền) *</span><input name="phone" inputmode="tel" required maxlength="15">
+            <span class="hint">Dùng cho nút “Gọi quán”, VD: 0901234567</span></label>
+          <label class="field"><span>Số điện thoại hiển thị</span><input name="phoneDisplay" maxlength="20">
+            <span class="hint">VD: 0901 234 567</span></label>
+        </div>
+        <label class="field"><span>Link Zalo</span><input name="zaloLink" type="url" maxlength="200">
+          <span class="hint">Thường là https://zalo.me/ + số điện thoại</span></label>
+        <label class="field"><span>Địa chỉ *</span><input name="address" required maxlength="200"></label>
+        <label class="field"><span>Link Google Maps</span><input name="mapLink" type="url" maxlength="500">
+          <span class="hint">Google Maps → tìm quán → Chia sẻ → Sao chép đường liên kết</span></label>
+        <label class="field"><span>Giờ mở cửa</span><textarea name="openingHours" rows="3"></textarea>
+          <span class="hint">Mỗi dòng một khung giờ, dạng: Thứ 2 – Thứ 6 | 7:00 – 21:00</span></label>
+        <label class="field"><span>Giới thiệu quán</span><textarea name="about" rows="4" maxlength="800"></textarea></label>
+        <p class="form-error" id="shop-error" role="alert"></p>
+        <button type="submit" class="btn">Lưu thông tin</button>
+      </form>
+    </section>
+
+    <!-- ===== Nhân sự & lương ===== -->
+    <section id="tab-hr" class="tab-panel stack-gap" role="tabpanel" hidden>
+      <div class="toolbar">
+        <h1 style="margin:0;font-size:1.4rem">Nhân sự & lương</h1>
+        <div class="week-nav">
+          <button type="button" class="icon-btn" id="wk-prev" aria-label="Tuần trước">‹</button>
+          <strong id="wk-label">…</strong>
+          <button type="button" class="icon-btn" id="wk-next" aria-label="Tuần sau">›</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Tổng giờ làm</span><strong id="hr-hours">–</strong></div>
+        <div class="stat"><span>Tổng lương tuần</span><strong id="hr-total">–</strong></div>
+        <div class="stat"><span>Chưa trả</span><strong id="hr-unpaid">–</strong></div>
+      </div>
+      <p class="muted" style="margin:0;font-size:.88rem">Giờ làm lấy từ nút <strong>Bắt đầu ca / Kết thúc ca</strong> nhân viên bấm ở trang Bán hàng. Nhân viên quên chấm công thì bấm “Xem ca làm” → thêm hoặc sửa ca.</p>
+      <div id="hr-list" class="stack-gap"></div>
+    </section>
+
+    <!-- ===== Nhân viên ===== -->
+    <section id="tab-staff" class="tab-panel stack-gap" role="tabpanel" hidden>
+      <h1 style="font-size:1.4rem;margin:0">Nhân viên</h1>
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data staff-table">
+            <thead><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th></th></tr></thead>
+            <tbody id="staff-list"></tbody>
+          </table>
+        </div>
+      </div>
+      <form class="panel" id="staff-form" novalidate>
+        <h2>Tạo tài khoản nhân viên</h2>
+        <div id="staff-demo-note"></div>
+        <div class="form-row">
+          <label class="field"><span>Tên nhân viên *</span><input name="name" required maxlength="50"></label>
+          <label class="field"><span>Email đăng nhập *</span><input name="email" type="email" required autocomplete="off"
+            autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        </div>
+        <label class="field"><span>Mật khẩu *</span><input name="password" type="text" minlength="6" required autocomplete="new-password"
+            autocapitalize="none" autocorrect="off" spellcheck="false">
+          <span class="hint">Ít nhất 6 ký tự, phân biệt chữ hoa/thường.</span></label>
+        <p class="form-error" id="staff-error" role="alert"></p>
+        <button type="submit" class="btn">Tạo tài khoản</button>
+        <div id="staff-result"></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Hộp sửa món -->
+  <dialog id="item-dialog" aria-labelledby="item-dialog-title">
+    <form id="item-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="item-dialog-title">Sửa món</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="image-edit">
+          <div class="preview" id="img-preview"></div>
+          <div>
+            <span class="btn btn-ghost btn-small file-btn">📷 Chọn ảnh
+              <input type="file" id="img-input" accept="image/*" aria-label="Chọn ảnh món">
+            </span>
+            <button type="button" class="btn btn-ghost btn-small" id="img-remove" style="margin-top:6px">Bỏ ảnh</button>
+            <p class="muted" style="font-size:.8rem;margin:6px 0 0">Ảnh tự được thu nhỏ và nén. Nên dùng ảnh vuông.</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>Tên món *</span><input name="name" required maxlength="60"></label>
+          <label class="field"><span>Giá (VNĐ) *</span><input name="price" type="number" inputmode="numeric" min="0" step="1000" required></label>
+        </div>
+        <label class="field"><span>Danh mục</span><select name="category" id="item-category"></select></label>
+        <label class="field"><span>Mô tả ngắn</span><textarea name="description" rows="2" maxlength="200"></textarea></label>
+        <label class="field"><span>Thành phần</span><input name="ingredients" maxlength="200">
+          <span class="hint">Cách nhau bằng dấu phẩy, VD: Cam sành, Đá viên</span></label>
+        <div class="form-row">
+          <label class="check"><input type="checkbox" name="available"> Đang bán (bỏ chọn = Tạm hết)</label>
+          <label class="check"><input type="checkbox" name="bestSeller"> Hiện ở “Bán chạy”</label>
+        </div>
+        <p class="form-error" id="item-error" role="alert"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn" id="item-save">Lưu món</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- Hộp xóa nhân viên -->
+  <dialog id="del-dialog" aria-labelledby="del-title">
+    <form id="del-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="del-title">Xóa tài khoản</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <div class="dialog-body">
+        <p id="del-who" style="margin-top:0"></p>
+        <ul class="muted" style="font-size:.9rem;padding-left:18px">
+          <li>Nhân viên sẽ <strong>không đăng nhập được nữa</strong> ngay lập tức.</li>
+          <li>Lịch sử đơn hàng và giờ làm vẫn được giữ để đối chiếu doanh thu, lương.</li>
+        </ul>
+        <label class="field"><span>Mật khẩu của nhân viên (không bắt buộc)</span>
+          <input name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <span class="hint">Nhập đúng mật khẩu thì web xóa hẳn tài khoản khỏi Firebase. Để trống: tài khoản bị gỡ quyền, bạn xóa nốt trong Firebase Console (web sẽ đưa link).</span></label>
+        <p class="form-error" id="del-error" role="alert"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn btn-danger" id="del-submit">Xóa tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hộp thêm/sửa ca làm -->
+  <dialog id="shift-dialog" aria-labelledby="shift-title">
+    <form id="shift-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="shift-title">Ca làm</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng">×</button>
+      </div>
+      <div class="dialog-body">
+        <p id="shift-who" style="margin-top:0;font-weight:700"></p>
+        <label class="field"><span>Ngày</span><input name="day" type="date" required></label>
+        <div class="form-row">
+          <label class="field"><span>Giờ vào ca</span><input name="startTime" type="time" required></label>
+          <label class="field"><span>Giờ ra ca</span><input name="endTime" type="time">
+            <span class="hint">Để trống nếu đang trong ca. Ra ca sau 0 giờ thì tính sang hôm sau.</span></label>
+        </div>
+        <label class="field"><span>Ghi chú</span><input name="note" maxlength="120" placeholder="VD: quên chấm công, làm thêm giờ"></label>
+        <p class="form-error" id="shift-error" role="alert"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn">Lưu ca</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/shop-info.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/noi-bo.js"></script>
+  <script src="js/nhan-su.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

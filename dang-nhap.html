@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Đăng nhập nhân viên</title>
+  <meta name="theme-color" content="#2C6B2F">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/noi-bo.css">
+</head>
+<body class="internal">
+  <main class="login-wrap">
+    <form class="panel login-card" id="login-form" novalidate>
+      <p class="muted" id="shop-name">🍃</p>
+      <h1>Đăng nhập nhân viên</h1>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" id="email" autocomplete="username" required autocapitalize="none" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Mật khẩu</span>
+        <input type="password" id="password" autocomplete="current-password" required autocapitalize="none" autocorrect="off" spellcheck="false">
+      </label>
+      <button type="submit" class="btn btn-block" id="login-btn">Đăng nhập</button>
+      <p class="muted" style="margin:14px 0 0;font-size:.88rem">Quên mật khẩu? <button type="button" class="linkbtn" id="btn-forgot">Gửi email đặt lại mật khẩu</button></p>
+      <p class="muted" id="forgot-msg" role="status" style="font-size:.85rem;margin:6px 0 0"></p>
+      <div id="demo-accounts"></div>
+      <p style="margin:14px 0 0"><a href="index.html">← Về trang chủ</a></p>
+    </form>
+  </main>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/shop-info.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  (async function () {
+    const form = document.getElementById("login-form");
+    const errorEl = document.getElementById("login-error");
+    const btn = document.getElementById("login-btn");
+    const goHome = (me) => location.replace(me.role === "admin" ? "admin.html" : "nhan-vien.html");
+
+    try {
+      const data = await Store.loadPublic();
+      document.getElementById("shop-name").textContent = "🍃 " + data.shop.name;
+      const me = await Store.getProfile();
+      if (me) return goHome(me);
+    } catch (e) {
+      errorEl.textContent = e.message;
+    }
+
+    if (Store.isDemo) {
+      const box = document.getElementById("demo-accounts");
+      box.className = "demo-accounts";
+      box.innerHTML = `<strong>Chế độ thử</strong> — tài khoản mẫu (bấm để điền):<br>
+        <button type="button" data-e="admin@demo.vn">Chủ quán: admin@demo.vn / 123456</button><br>
+        <button type="button" data-e="nhanvien@demo.vn">Nhân viên: nhanvien@demo.vn / 123456</button>`;
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-e]");
+        if (!b) return;
+        form.email.value = b.dataset.e;
+        form.password.value = "123456";
+      });
+    }
+
+    document.getElementById("btn-forgot").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const msg = document.getElementById("forgot-msg");
+      const email = form.email.value.trim();
+      if (!email) {
+        msg.textContent = "Nhập email của bạn vào ô Email trước, rồi bấm lại.";
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await Store.sendPasswordReset(email);
+        msg.textContent = "Nếu email này có tài khoản, Firebase đã gửi link đặt lại mật khẩu. Kiểm tra cả mục Spam/Quảng cáo.";
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+      btn.disabled = false;
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.textContent = "";
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      if (!email || !password) {
+        errorEl.textContent = "Vui lòng nhập email và mật khẩu.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Đang đăng nhập…";
+      try {
+        goHome(await Store.login(email, password));
+      } catch (err) {
+        errorEl.textContent = err.message;
+        btn.disabled = false;
+        btn.textContent = "Đăng nhập";
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

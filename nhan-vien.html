@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bán hàng – Nhân viên</title>
+  <meta name="theme-color" content="#2C6B2F">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/noi-bo.css">
+</head>
+<body class="internal">
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container pos" id="pos">
+    <!-- Chọn món -->
+    <section aria-labelledby="pick-title">
+      <h1 id="pick-title" class="visually-hidden">Chọn món</h1>
+      <label class="search">
+        <span class="visually-hidden">Tìm món</span>
+        <span aria-hidden="true">🔍</span>
+        <input id="pos-search" type="search" placeholder="Tìm món…" autocomplete="off">
+      </label>
+      <div id="pos-filters" class="chips" role="group" aria-label="Lọc theo danh mục"></div>
+      <div id="pos-tiles" class="pos-tiles" style="margin-top:8px">
+        <p class="state">Đang tải menu…</p>
+      </div>
+    </section>
+
+    <!-- Đơn đang nhập + đơn hôm nay -->
+    <aside class="stack-gap pos-order" id="order-panel">
+      <section class="panel" aria-labelledby="clock-title">
+        <h2 id="clock-title" class="visually-hidden">Chấm công</h2>
+        <div class="clock" id="clock">
+          <div class="clock-status" id="clock-status">Đang tải…</div>
+          <button type="button" class="btn btn-small" id="clock-btn" disabled>…</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="order-title">
+        <h2 id="order-title">Đơn hiện tại</h2>
+        <ul class="order-lines" id="order-lines"></ul>
+        <label class="field">
+          <span>Ghi chú</span>
+          <input id="order-note" placeholder="VD: ít đá, bàn 3, mang đi…" maxlength="200">
+        </label>
+        <div class="order-total"><span>Tổng</span><strong id="order-total">0đ</strong></div>
+        <div class="order-actions">
+          <button type="button" class="btn btn-ghost" id="btn-clear">Xóa đơn</button>
+          <button type="button" class="btn" id="btn-save">Lưu đơn</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="today-title">
+        <h2 id="today-title">Đơn của bạn hôm nay</h2>
+        <p class="muted" id="today-summary">Đang tải…</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tbody id="today-orders"></tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Thanh tổng tiền trên điện thoại -->
+  <div class="pos-bar" id="pos-bar">
+    <span><span id="bar-count">0 món</span> · <strong id="bar-total">0đ</strong></span>
+    <a href="#order-panel" class="btn btn-small">Xem đơn ↓</a>
+  </div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/shop-info.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/noi-bo.js"></script>
+  <script src="js/nhan-vien.js"></script>
+</body>
+</html>
